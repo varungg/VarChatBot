@@ -1,0 +1,107 @@
+====================================================
+  SHOPIFY AI CHATBOT — HOW TO RUN (Development)
+====================================================
+
+PREREQUISITES
+-------------
+- Node.js >= 20  (check: node -v)
+- npm >= 10      (check: npm -v)
+- Docker Desktop installed and running
+- A Google Gemini API key (free at https://aistudio.google.com/app/apikey)
+
+----------------------------------------------------
+STEP 1 — Install dependencies
+----------------------------------------------------
+Open a terminal in the project root and run:
+
+    npm install
+
+----------------------------------------------------
+STEP 2 — Set up environment variables
+----------------------------------------------------
+Copy the example env file:
+
+    copy .env.example .env      (Windows)
+    cp .env.example .env        (Mac/Linux)
+
+Then open .env and fill in:
+
+    DATABASE_URL=postgresql://postgres:postgres@localhost:5432/chatbot_db
+    REDIS_URL=redis://localhost:6379
+    GOOGLE_AI_API_KEY=your_gemini_api_key_here
+    NEXTAUTH_SECRET=any_random_32_char_string
+    NEXTAUTH_URL=http://localhost:3000
+    ENCRYPTION_KEY=any_random_16_char_string
+    API_PORT=4000
+    NODE_ENV=development
+
+----------------------------------------------------
+STEP 3 — Start PostgreSQL and Redis with Docker
+----------------------------------------------------
+In the project root, run:
+
+    docker-compose up -d
+
+Verify containers are running:
+
+    docker ps
+
+You should see postgres and redis containers listed.
+
+----------------------------------------------------
+STEP 4 — Run database migrations
+----------------------------------------------------
+    npm run db:migrate
+
+(Optional) Seed with sample data:
+
+    cd packages/db && npx tsx --env-file=../../.env src/seeds/seed.ts && cd ../..
+
+----------------------------------------------------
+STEP 5 — Start the services (3 separate terminals)
+----------------------------------------------------
+
+TERMINAL 1 — API server (port 4000):
+    cd apps/api
+    npx tsx --env-file=../../.env src/index.ts
+
+TERMINAL 2 — Dashboard / Admin panel (port 3000):
+    cd apps/dashboard
+    npm run dev
+
+TERMINAL 3 — Background worker (processes uploaded files):
+    cd apps/worker
+    npx tsx --env-file=../../.env src/index.ts
+
+----------------------------------------------------
+STEP 6 — Open the app
+----------------------------------------------------
+Admin dashboard:   http://localhost:3000
+API health check:  http://localhost:4000/api/health
+
+----------------------------------------------------
+USAGE FLOW
+----------------------------------------------------
+1. Go to http://localhost:3000
+2. Open "Knowledge Base" in the sidebar
+3. Click "Add Source" and upload a PDF or Excel file
+4. The worker (Terminal 3) will process and index the file
+5. Once the source shows "active" status, go to "Test Chat"
+6. Ask questions — the bot will answer from your uploaded files
+
+----------------------------------------------------
+TROUBLESHOOTING
+----------------------------------------------------
+- API not starting?
+    Make sure Docker is running (Step 3) and DATABASE_URL is correct.
+
+- Worker jobs failing?
+    Check GOOGLE_AI_API_KEY is set correctly in .env
+
+- Port already in use?
+    Kill existing processes: npx kill-port 4000 3000
+
+- Database errors?
+    Re-run migrations: npm run db:migrate
+
+====================================================

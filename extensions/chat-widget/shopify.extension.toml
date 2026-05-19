@@ -1,0 +1,11 @@
+api_version = "2024-04"
+
+[[extensions]]
+name = "AI Chat Widget"
+handle = "ai-chat-widget"
+type = "theme"
+
+  [[extensions.blocks]]
+  name = "Chat Widget"
+  type = "chat_widget"
+  target = "body"

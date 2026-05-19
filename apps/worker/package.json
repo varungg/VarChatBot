@@ -1,0 +1,31 @@
+{
+  "name": "@chatbot/worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@chatbot/db": "*",
+    "@chatbot/shared": "*",
+    "@google/generative-ai": "^0.21.0",
+    "bullmq": "^5.7.0",
+    "cheerio": "^1.2.0",
+    "dotenv": "^16.4.0",
+    "ioredis": "^5.3.0",
+    "ollama": "^0.6.3",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.11.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/pdf-parse": "^1.1.4",
+    "@types/pg": "^8.11.0",
+    "tsx": "^4.11.0",
+    "typescript": "^5.4.0"
+  }
+}

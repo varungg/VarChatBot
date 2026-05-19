@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/
+
+# Build output
+dist/
+.next/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Uploads (user-uploaded files — never commit)
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug/test scripts
+*.mjs
+test-data/
+screenshots/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude
+.claude/

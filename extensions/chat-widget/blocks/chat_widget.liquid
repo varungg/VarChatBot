@@ -1,0 +1,107 @@
+{% comment %}
+  AI Chat Widget — Theme App Extension Block
+  Injected into Shopify storefront via Theme Editor.
+
+  Settings priority (highest wins):
+    1. Theme Editor block.settings  — merchant overrides in Shopify Theme Editor
+    2. Dashboard tenant.settings    — defaults set in VarChatBot dashboard (/api/widget-config)
+    3. Hard-coded defaults          — fallback when neither is set
+
+  The widget.js asset handles all rendering.
+{% endcomment %}
+
+{% comment %}
+  api_base comes from a shop metafield set by `shopify app deploy`,
+  or from the Shopify CLI tunnel URL during `shopify app dev`.
+{% endcomment %}
+{% assign api_base = shop.metafields.varchatbot.api_url | default: "https://your-api.example.com" %}
+
+<script>
+  // ── Step 1: Seed config with Liquid-injected block settings ──
+  // These are the values the merchant set in the Theme Editor.
+  // They serve as overrides over whatever the dashboard has stored.
+  window.__varchatbotConfig = {
+    apiBase:              '{{ api_base }}',
+    tenantShop:           '{{ shop.permanent_domain }}',
+    // Block settings — present if merchant customised them; otherwise undefined
+    primaryColor:         {{ block.settings.primary_color | json }},
+    botName:              {{ block.settings.bot_name | json }},
+    greeting:             {{ block.settings.greeting_message | json }},
+    position:             {{ block.settings.widget_position | json }},
+    orderTrackingEnabled: {{ block.settings.enable_order_tracking | default: true }},
+    _settingsLoaded:      false,
+  };
+
+  // ── Step 2: Merge dashboard settings asynchronously ──────
+  // Fetch tenant.settings from the API and fill in any values not overridden
+  // in the Theme Editor. This keeps dashboard and storefront in sync.
+  (function () {
+    var cfg = window.__varchatbotConfig;
+    var shop = cfg.tenantShop;
+    var apiBase = cfg.apiBase;
+    if (!shop || !apiBase || apiBase.indexOf('your-api') !== -1) return;
+
+    fetch(apiBase + '/api/widget-config?shop=' + encodeURIComponent(shop), {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        if (!remote) return;
+        // Only overwrite values that were NOT set by the Theme Editor (null in Liquid)
+        if (!cfg.primaryColor)         cfg.primaryColor = remote.primaryColor;
+        if (!cfg.botName)              cfg.botName = remote.botName;
+        if (!cfg.greeting)             cfg.greeting = remote.greeting;
+        if (!cfg.position)             cfg.position = remote.position;
+        cfg._settingsLoaded = true;
+      })
+      .catch(function () { cfg._settingsLoaded = true; });
+  })();
+</script>
+
+{{ 'widget.js' | asset_url | script_tag }}
+
+{% schema %}
+{
+  "name": "AI Chat Widget",
+  "target": "body",
+  "stylesheet": "",
+  "settings": [
+    {
+      "id": "primary_color",
+      "type": "color",
+      "label": "Widget Color",
+      "info": "Overrides the color set in your VarChatBot dashboard. Leave blank to use the dashboard value."
+    },
+    {
+      "id": "bot_name",
+      "type": "text",
+      "label": "Bot Display Name",
+      "info": "Overrides the name set in your VarChatBot dashboard."
+    },
+    {
+      "id": "greeting_message",
+      "type": "textarea",
+      "label": "Greeting Message",
+      "info": "Overrides the greeting set in your VarChatBot dashboard."
+    },
+    {
+      "id": "widget_position",
+      "type": "select",
+      "label": "Widget Position",
+      "default": "bottom-right",
+      "options": [
+        { "value": "bottom-right", "label": "Bottom Right" },
+        { "value": "bottom-left", "label": "Bottom Left" }
+      ]
+    },
+    {
+      "id": "enable_order_tracking",
+      "type": "checkbox",
+      "label": "Enable Order Tracking",
+      "default": true,
+      "info": "Show the 'Track My Order' option on the welcome screen"
+    }
+  ]
+}
+{% endschema %}
